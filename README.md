@@ -19,7 +19,12 @@ Steps to run locally
 (Optional)
 
 ## Future Plans
-Roadmap
+
+- [x] MVP calculator
+- [ ] Bangla language support
+- [ ] AI recommendation engine
+- [ ] OCR electricity bill scanning
+- [ ] Installer marketplace
 
 ## Contribution
 How others can contribute
