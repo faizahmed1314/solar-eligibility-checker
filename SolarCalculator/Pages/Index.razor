@@ -45,8 +45,8 @@
     <div class="suitability-banner banner-@result.SuitabilityColor">
         <span class="banner-icon">@BannerIcon(result.SuitabilityColor)</span>
         <div>
-            <div class="banner-decision">@result.Decision — @result.SummaryMessage</div>
-            <div class="banner-explanation">@result.ExplanationMessage</div>
+            <div class="banner-decision">@DecisionLabel(result.Decision) — @SummaryText(result.Decision)</div>
+            <div class="banner-explanation">@ExplanationText(result)</div>
         </div>
     </div>
 
@@ -122,6 +122,36 @@
         "green"  => "✅",
         "yellow" => "⚠️",
         _        => "❌"
+    };
+
+    private static string DecisionLabel(string d) => d switch
+    {
+        "yes"   => "হ্যাঁ",
+        "maybe" => "হয়তো",
+        _       => "না"
+    };
+
+    private static string SummaryText(string d) => d switch
+    {
+        "yes"   => "সোলার প্যানেল আপনার জন্য অত্যন্ত লাভজনক!",
+        "maybe" => "সোলার প্যানেল আপনার জন্য মোটামুটি উপকারী।",
+        _       => "এই মুহূর্তে সোলার প্যানেল সাশ্রয়ী নাও হতে পারে।"
+    };
+
+    private string ExplanationText(SolarResult r) => r.Decision switch
+    {
+        "yes" =>
+            $"আপনার মাসিক ৳{r.MonthlyBill:N0} বিলের ভিত্তিতে, {r.RecommendedSystemKW} kW সোলার সিস্টেম স্থাপন করলে " +
+            $"বিদ্যুৎ খরচ প্রায় ৬০–৮০% কমে আসতে পারে। " +
+            $"আনুমানিক {r.PaybackYears} বছরেই বিনিয়োগ উঠে আসবে এবং ২২ বছরে মোট ৳{(r.YearlySavings * 22):N0} সাশ্রয় হবে।",
+        "maybe" =>
+            $"আপনার মাসিক ৳{r.MonthlyBill:N0} বিলের ভিত্তিতে, {r.RecommendedSystemKW} kW সিস্টেম প্রতি মাসে প্রায় ৳{r.MonthlySavings:N0} সাশ্রয় করতে পারে। " +
+            $"বিনিয়োগ ফেরত পেতে প্রায় {r.PaybackYears} বছর লাগবে, যা মোটামুটি গ্রহণযোগ্য। " +
+            $"আপনি যদি দীর্ঘমেয়াদে বাড়িতে থাকার পরিকল্পনা করেন তবে সোলার বিবেচনা করুন।",
+        _ =>
+            $"আপনার বর্তমান ৳{r.MonthlyBill:N0}/মাস বিল তুলনামূলক কম বিদ্যুৎ ব্যবহার নির্দেশ করে। " +
+            $"বিনিয়োগ ফেরত পেতে প্রায় {r.PaybackYears} বছর লাগবে, যা বেশ দীর্ঘ। " +
+            $"বিদ্যুতের দাম বাড়লে বা ব্যবহার বৃদ্ধি পেলে পুনরায় বিবেচনা করুন।"
     };
 }
 
