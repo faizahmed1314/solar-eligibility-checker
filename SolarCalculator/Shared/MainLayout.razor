@@ -1,19 +1,18 @@
 ﻿@inherits LayoutComponentBase
 
-<PageTitle>SolarCalculator</PageTitle>
+<PageTitle>সোলার সম্ভাব্যতা ক্যালকুলেটর</PageTitle>
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
+<header class="app-header">
+    <div class="header-inner">
+        <span class="header-logo">☀️ সোলারক্যালক বিডি</span>
     </div>
+</header>
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://docs.microsoft.com/aspnet/" target="_blank">About</a>
-        </div>
+<main class="app-main">
+    @Body
+</main>
 
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
-</div>
+<footer class="app-footer">
+    <p>© @DateTime.Now.Year সোলারক্যালক বিডি &nbsp;·&nbsp; বাংলাদেশের গৃহস্থালির জন্য তৈরি</p>
+</footer>
+

@@ -1,9 +1,127 @@
 ﻿@page "/"
+@using SolarCalculator.Models
+@using SolarCalculator.Services
+@inject SolarCalculatorService Calculator
 
-<PageTitle>Index</PageTitle>
+<PageTitle>সোলার সম্ভাব্যতা ক্যালকুলেটর – বাংলাদেশ</PageTitle>
 
-<h1>Hello, world!</h1>
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<section class="hero-section">
+    <div class="hero-icon">☀️</div>
+    <h1 class="hero-title">সোলার সম্ভাব্যতা ক্যালকুলেটর</h1>
+    <p class="hero-sub">মাত্র কয়েক সেকেন্ডে জানুন — সোলার প্যানেল আপনার জন্য সাশ্রয়ী কিনা।</p>
+</section>
 
-Welcome to your new app.
+<!-- ═══════════════════ INPUT CARD ═══════════════════ -->
+<div class="calc-card">
+    <label class="input-label" for="billInput">
+        💡 আপনার মাসিক বিদ্যুৎ বিল লিখুন (টাকায়)
+    </label>
+    <div class="input-row">
+        <span class="taka-sign">৳</span>
+        <input id="billInput"
+               class="bill-input"
+               type="number"
+               min="0"
+               placeholder="যেমন: ২০০০"
+               @bind="monthlyBill"
+               @bind:event="oninput" />
+    </div>
 
-<SurveyPrompt Title="How is Blazor working for you?" />
+    @if (showValidation)
+    {
+        <p class="validation-msg">⚠️ অনুগ্রহ করে শূন্যের চেয়ে বড় একটি বৈধ বিলের পরিমাণ লিখুন।</p>
+    }
+
+    <button class="calc-btn" @onclick="Calculate">
+        ⚡ আমার সোলার সাশ্রয় হিসাব করুন
+    </button>
+</div>
+
+<!-- ═══════════════════ RESULTS ═══════════════════ -->
+@if (result != null)
+{
+    <!-- Suitability Banner -->
+    <div class="suitability-banner banner-@result.SuitabilityColor">
+        <span class="banner-icon">@BannerIcon(result.SuitabilityColor)</span>
+        <div>
+            <div class="banner-decision">@result.Decision — @result.SummaryMessage</div>
+            <div class="banner-explanation">@result.ExplanationMessage</div>
+        </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🔋</div>
+            <div class="stat-value">@result.MonthlyConsumptionKWh kWh</div>
+            <div class="stat-label">মাসিক ব্যবহার</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-value">@result.DailyConsumptionKWh kWh</div>
+            <div class="stat-label">দৈনিক ব্যবহার</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⚙️</div>
+            <div class="stat-value">@result.RecommendedSystemKW kW</div>
+            <div class="stat-label">প্রস্তাবিত সিস্টেম</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-value">৳ @result.InstallationCost.ToString("N0")</div>
+            <div class="stat-label">আনুমানিক স্থাপন খরচ</div>
+        </div>
+        <div class="stat-card highlight-card">
+            <div class="stat-icon">📉</div>
+            <div class="stat-value">৳ @result.MonthlySavings.ToString("N0")</div>
+            <div class="stat-label">মাসিক সাশ্রয়</div>
+        </div>
+        <div class="stat-card highlight-card">
+            <div class="stat-icon">📈</div>
+            <div class="stat-value">৳ @result.YearlySavings.ToString("N0")</div>
+            <div class="stat-label">বার্ষিক সাশ্রয়</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⏱️</div>
+            <div class="stat-value">@result.PaybackYears বছর</div>
+            <div class="stat-label">বিনিয়োগ ফেরত সময়</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-value">@result.RoiPercent %</div>
+            <div class="stat-label">২২ বছরে মোট আয় (ROI)</div>
+        </div>
+    </div>
+
+    <!-- Assumptions note -->
+    <p class="assumptions-note">
+        * অনুমান: বিদ্যুৎ খরচ ৳১০/kWh · প্রতি ১ kW সোলারে দৈনিক ৪ kWh উৎপাদন · স্থাপন খরচ ৳১,০০,০০০/kW · বিলের ৭০% সাশ্রয় · সিস্টেমের আয়ু ২২ বছর।
+    </p>
+}
+
+@code {
+    private double? monthlyBill;
+    private bool showValidation = false;
+    private SolarResult? result;
+
+    private void Calculate()
+    {
+        if (monthlyBill == null || monthlyBill <= 0)
+        {
+            showValidation = true;
+            result = null;
+            return;
+        }
+        showValidation = false;
+        result = Calculator.Calculate(monthlyBill.Value);
+    }
+
+    private static string BannerIcon(string color) => color switch
+    {
+        "green"  => "✅",
+        "yellow" => "⚠️",
+        _        => "❌"
+    };
+}
+
